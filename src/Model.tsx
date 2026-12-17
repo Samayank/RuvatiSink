@@ -69,10 +69,10 @@ export default function Model({ finish }: { finish: string }) {
         ['Rim', part(outline(360, 270, 3), 2, outline(334, 244, 2)), 65],
         ['Walls', part(outline(340, 250, 3), 130, outline(334, 244, 2)), 0],
         ['Floor', part(outline(334, 244, 2), 3), -64],
-        ['Drain', part(outline(57, 57, 6), 1), -61, 16, false],
-        ['Strainer', part(outline(56, 56, 6), 1, outline(44, 44, 5)), -60, 16],
-        ['Inner strainer', part(outline(34, 34, 4), 1, outline(26, 26, 3)), -60, 16],
-        ['Plug', part(outline(17, 17, 2), 1), -60, 16],
+        ['Drain', part(outline(57, 57, 6), 1), -61, 0, false],
+        ['Strainer', part(outline(56, 56, 6), 1, outline(44, 44, 5)), -60, 0],
+        ['Inner strainer', part(outline(34, 34, 4), 1, outline(26, 26, 3)), -60, 0],
+        ['Plug', part(outline(17, 17, 2), 1), -60, 0],
       ]
       if (mirror) {
         const viewer = await mirrorViewer(el, parts, angle.current, () => disposed)

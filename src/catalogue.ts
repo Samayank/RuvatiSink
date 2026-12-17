@@ -24,6 +24,10 @@ export const finishNames: Record<string, string> = {
 }
 const standard = ['18×16×8', '20×17×8', '21×18×8', '22×18×8', '24×18×9']
 const steel = '202 stainless steel'
+export const bowls = [
+  { label: 'Single bowl', image: 'brushed', sizes: ['24×18', '18×16'] },
+  { label: 'Double bowl', image: 'double', sizes: ['37×18', '45×20'] },
+]
 export const products: Product[] = [
   {
     id: '202',
@@ -44,7 +48,7 @@ export const products: Product[] = [
     form: 'Single or double bowl',
     description:
       'Handmade in corrosion-resistant 304 steel, with a soft matte surface. The two wider sizes pair separate bowls for washing and rinsing.',
-    sizes: ['24×18', '18×16', '37×18', '45×20'],
+    sizes: bowls.flatMap((b) => b.sizes),
     finishes: ['brushed'],
   },
   {
@@ -99,7 +103,7 @@ export function selection(
   finish = product.finishes[0],
   size = sizesFor(product, finish)[0] || '',
 ) {
-  const double = product.id === '304' && ['37×18', '45×20'].includes(size)
+  const double = product.id === '304' && bowls[1].sizes.includes(size)
   const form = double ? 'Double bowl' : product.id === '304' ? 'Single bowl' : product.form
   return {
     product,

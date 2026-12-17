@@ -39,7 +39,7 @@ void main(){
      p+=dir*hit;
      if(hit==t.y&&dir.y>0.)break;
      if(hit==t.y){
-       if(max(abs(p.x),abs(p.z-16.))<28.)bounce*=.34;
+       if(max(abs(p.x),abs(p.z))<28.)bounce*=.34;
        dir.y=-dir.y;
      }else if(hit==t.x)dir.x=-dir.x;
      else dir.z=-dir.z;

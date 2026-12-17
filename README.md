@@ -17,21 +17,23 @@ GSAP handles the hero and scroll motion. Framer Motion reveals product cards and
 
 ## Customer stories
 
-The first review is the double bowl sink review from Aryan’s homepage, credited to Rajesh Sharma, Mumbai. It remains attributed to Aryan. Add another approved quote, author, city and product to the reviews array in src/Voices.tsx to enable the carousel controls. No review submission service is connected.
+The first review is the double bowl sink review from Aryan’s homepage, credited to Rajesh Sharma, Mumbai. The displayed excerpt omits the original brand name. RUVATI labels the collection and the caption identifies this as a review of the parent company’s sink. Add another approved quote, author, city and product to the reviews array in src/Voices.tsx to enable the carousel controls. No review submission service is connected.
 
-## Service network
+## Delivery network
 
-The site displays the shared network supplied on Aryan’s homepage. The location list is in src/cities.json. The city points are highlights and do not constitute a complete directory. The Find support near you action prepares a WhatsApp request to the business. It does not infer a customer's location or promise the nearest service address.
+The highlighted cities in src/cities.json are delivery destinations. Check delivery opens a WhatsApp draft for the customer to confirm their city and optional PIN code. No location is inferred and no message is sent automatically.
 
 The state geometry in src/regions.json was simplified locally from the [same GeoJSON used by Aryan](https://github.com/datta07/INDIAN-SHAPEFILES/blob/master/INDIA/INDIA_STATES.geojson), using Aryan’s excluded-state list to classify each feature. The map works without a tile server. src/Relief.tsx renders the 3D surface and SVG borders. All 12 city markers have a matching option in the city selector.
 
-Check before publication — Aryan’s headline says 20+ states, while its coverage logic marks 19 of the 37 map features, including territories, as serviced. Both were carried over as supplied. The headline numbers in src/Network.tsx describe the shared business network.
+Check before publication — Aryan’s headline says 20+ states, while its coverage logic marks 19 of the 37 map features, including territories, as covered. Both were carried over as supplied. The headline numbers in src/Network.tsx describe the shared business network.
 
 ## Interactive homepage
 
-The homepage mounts one Three.js scene at a time. Drag to orbit, use the arrow keys to adjust the angle, or press Home to reset. Both kitchen slides have a clickable mixer and a water switch. They share the water setting, which starts off for visitors who prefer reduced motion. The Golden Vanity has a clickable front and an Open vanity control to reveal its drawers and door. Enter or Space activates the current interaction when the canvas is focused. On touchscreens, horizontal drags rotate the product and vertical swipes scroll the page.
+The homepage mounts one Three.js scene at a time. Drag to orbit, use the arrow keys to adjust the angle, or press Home to reset. Both kitchen slides continuously show running water. On Handmade 304, drag the spout to either bowl, click a bowl or use the Left bowl and Right bowl controls. Press L or R when the 3D model has focus. The stream tracks recent nozzle positions under gravity. The Golden Vanity has a clickable front and Open cabinet controls on the homepage and in the product details. Enter or Space on the active double bowl or vanity canvas switches the bowl or opens the cabinet. On touchscreens, horizontal drags rotate the product and vertical swipes scroll the page.
 
-The featured items are illustrative models based on the catalogue imagery. Confirm measurements, internal storage and fittings against current stock before publishing. The rooms, towels and accessories are styling elements. Original local images serve as fallback posters on devices without WebGL 2. Animation stops offscreen and when the page is hidden.
+Use #golden-vanity or #double-bowl to link to a specific slide. Handmade 304’s photo choices and compatible size groups are defined in src/catalogue.ts.
+
+The featured items are illustrative models based on the catalogue imagery. Confirm measurements, internal storage and fittings against current stock before publishing. The rooms, towels and accessories are styling elements. Devices without WebGL 2 use local renders of the open and closed cabinet and running water aimed at each bowl. These images switch on selection without live rotation or water simulation. Animation stops offscreen and when the page is hidden.
 
 The controller is in src/LiveSink.tsx. Geometry and materials for both kitchens are in src/kitchen.ts. The water shader, droplets and expanding waves are in src/water.ts. A cached render of the kitchen is reused while the camera and mixer are stationary. The vanity geometry, lighting and hinged door are in src/vanity.ts.
 

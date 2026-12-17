@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 
-// Keep the original brand with each quote. Add approved reviews here to enable navigation.
+// Excerpt from a review of the parent company’s sink. Keep its original wording.
 const reviews = [
   {
     quote:
-      'Installed ARYAN double bowl sink in our new kitchen — the quality is outstanding. Stainless steel finish is scratch-resistant and the drain system works perfectly.',
+      '…the quality is outstanding. Stainless steel finish is scratch-resistant and the drain system works perfectly.',
     author: 'Rajesh Sharma',
     city: 'Mumbai, Maharashtra',
-    product: 'Aryan double bowl sink',
+    product: 'RUVATI · Double bowl collection',
   },
 ]
 
@@ -58,6 +58,7 @@ export function Voices() {
               <small>
                 {review.city} <span>·</span> {review.product}
               </small>
+              <small>Excerpt from a review of our parent company’s double bowl sink.</small>
             </figcaption>
           </motion.figure>
         </AnimatePresence>

@@ -148,7 +148,7 @@ export default function Relief({
           key={c.name}
           className="beacon"
           style={marker(c)}
-          aria-label={c.name + ', ' + c.points + ' service points'}
+          aria-label={c.name + ', delivery available'}
           aria-pressed={c.name === selected}
           onPointerEnter={(e) => {
             setRegion(null)
@@ -168,13 +168,13 @@ export default function Relief({
       {current && region === null && (
         <div className={'flag ' + (current.x < -120 ? 'flag-west' : '')} style={marker(current)}>
           {current.name}
-          <span>{current.points} service points</span>
+          <span>Delivery available</span>
         </div>
       )}
       {region !== null && (
         <div className="territory">
           {regions[region].name}
-          <span>{regions[region].active ? 'Serviced' : 'Coming soon'}</span>
+          <span>{regions[region].active ? 'Delivery area' : 'Enquire about delivery'}</span>
         </div>
       )}
     </div>

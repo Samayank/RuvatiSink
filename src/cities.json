@@ -2,73 +2,61 @@
   {
     "name": "Delhi",
     "x": -91.8,
-    "y": 113.1,
-    "points": 35
+    "y": 113.1
   },
   {
     "name": "Rohtak",
     "x": -101.6,
-    "y": 117.9,
-    "points": 12
+    "y": 117.9
   },
   {
     "name": "Chandigarh",
     "x": -98.6,
-    "y": 149.3,
-    "points": 10
+    "y": 149.3
   },
   {
     "name": "Guwahati",
     "x": 138.5,
-    "y": 70.9,
-    "points": 11
+    "y": 70.9
   },
   {
     "name": "Lucknow",
     "x": -32.6,
-    "y": 82.9,
-    "points": 20
+    "y": 82.9
   },
   {
     "name": "Jaipur",
     "x": -114.3,
-    "y": 84,
-    "points": 18
+    "y": 84
   },
   {
     "name": "Bhopal",
     "x": -88.6,
-    "y": 21.5,
-    "points": 16
+    "y": 21.5
   },
   {
     "name": "Mumbai",
     "x": -160.4,
-    "y": -50,
-    "points": 28
+    "y": -50
   },
   {
     "name": "Visakhapatnam",
     "x": 3.5,
-    "y": -73.8,
-    "points": 14
+    "y": -73.8
   },
   {
     "name": "Chennai",
     "x": -43.3,
-    "y": -152.5,
-    "points": 14
+    "y": -152.5
   },
   {
     "name": "Bangalore",
     "x": -85.7,
-    "y": -154.4,
-    "points": 22
+    "y": -154.4
   },
   {
     "name": "Patna",
     "x": 33.9,
-    "y": 61.5,
-    "points": 15
+    "y": 61.5
   }
 ]

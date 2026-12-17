@@ -226,8 +226,8 @@ export function buildKitchen(wall: T.Texture, stone: T.Texture, duo: boolean) {
     ]
     add(sweep(rings.map(([x, z, r, y]) => [half + x, 1.96 + z, r, y])), basin, centerX)
     add(new T.PlaneGeometry(2 * half - 0.07, 3.85).rotateX(-Math.PI / 2), basin, centerX, impact.y)
-    const dx = duo ? centerX : -0.9,
-      dz = -0.245
+    const dx = centerX,
+      dz = 0
     function drain(profile: Ring[], material: T.Material) {
       add(sweep(profile.map(([w, d, r, y]) => [w, w * d, r, y])), material, dx, impact.y, dz)
     }
@@ -270,6 +270,9 @@ export function buildKitchen(wall: T.Texture, stone: T.Texture, duo: boolean) {
   cylinder(0.176, 1.13, x, 0.64, z)
   cylinder(0.155, 0.019, x, 1.213, z, dark)
   cylinder(0.153, 0.075, x, 1.255, z)
+  const neck = new T.Group()
+  neck.position.set(x, 0, z)
+  const fixed = tap.children.length
   const spout = new T.CurvePath<T.Vector3>()
   const start = new T.Vector3(x, 1.29, z),
     left = new T.Vector3(x, 2.19, z),
@@ -287,6 +290,14 @@ export function buildKitchen(wall: T.Texture, stone: T.Texture, duo: boolean) {
   cylinder(0.116, 0.212, impact.x, outlet + 0.11, impact.z)
   cylinder(0.113, 0.012, impact.x, outlet + 0.223, impact.z, dark)
   cylinder(0.092, 0.018, impact.x, outlet, impact.z, dark)
+  // Swivel only the neck and aerator. The cartridge stays fixed to the counter.
+  for (const part of tap.children.slice(fixed)) {
+    part.position.sub(neck.position)
+    neck.add(part)
+  }
+  tap.add(neck)
+  const rest = impact.clone().sub(neck.position)
+  const sweepAngle = duo ? 2 * Math.atan2(-rest.x, rest.z) : 0
   for (const [offset, r, w] of [
     [0.19, 0.15, 0.32],
     [0.354, 0.145, 0.012],
@@ -306,7 +317,9 @@ export function buildKitchen(wall: T.Texture, stone: T.Texture, duo: boolean) {
     impact,
     cameraShift,
     update: (lever: number) => {
-      handle.rotation.x = lever * 0.48
+      handle.rotation.x = 0.48
+      neck.rotation.y = sweepAngle * lever
+      impact.copy(rest).applyQuaternion(neck.quaternion).add(neck.position)
     },
   }
 }

@@ -19,21 +19,15 @@ const noise = `
   }
 `
 const shared = `
-  uniform float seconds, switchTime, running, flight;
+  uniform float seconds,divider;
   uniform vec2 resolution;
   uniform sampler2D under;
-  float flowing(float lag) {
-    float d=seconds-switchTime-lag;
-    return mix(1.-running,running,smoothstep(-.014,.014,d));
-  }
 `
-export function buildWater(base: T.WebGLRenderTarget, impact: T.Vector3) {
+export function buildWater(base: T.WebGLRenderTarget, impact: T.Vector3, duo: boolean) {
   const scene = new T.Scene()
   const uniforms = {
     seconds: { value: 0 },
-    switchTime: { value: -3 },
-    running: { value: 1 },
-    flight: { value: flight },
+    divider: { value: 0 },
     resolution: { value: new T.Vector2() },
     under: { value: base.texture },
     zMap: { value: base.depthTexture },
@@ -53,15 +47,21 @@ export function buildWater(base: T.WebGLRenderTarget, impact: T.Vector3) {
   copy.renderOrder = -10
   scene.add(copy)
 
+  const segments = 100
+  const jet = new T.CylinderGeometry(0.064, 0.064, height, 32, segments, true)
+  const offset = new T.BufferAttribute(new Float32Array(jet.attributes.position.count * 2), 2).setUsage(
+    T.DynamicDrawUsage,
+  )
+  jet.setAttribute('trail', offset)
   const stream = new T.Mesh(
-    new T.CylinderGeometry(0.064, 0.064, height, 32, 100, true),
+    jet,
     new T.ShaderMaterial({
       uniforms,
       vertexShader:
         shared +
         noise +
         `
-        varying float t;
+        attribute vec2 trail; varying float t;
         varying vec3 pos, norm;
         void main(){
           float h=(1.-uv.y)*${height.toFixed(3)};
@@ -70,7 +70,8 @@ export function buildWater(base: T.WebGLRenderTarget, impact: T.Vector3) {
           float k=(seconds-t)*22.;
           vec3 xyz=position;
           // Area varies inversely with velocity for constant volumetric flow.
-          xyz.xz*=sqrt(10./v)*(.98+.14*noise(vec2(k*3.,uv.x*4.)))*sqrt(flowing(t));
+          xyz.xz*=sqrt(10./v)*(.98+.14*noise(vec2(k*3.,uv.x*4.)));
+          xyz.xz+=trail;
           xyz.xz+=(vec2(noise(vec2(k,3.)),noise(vec2(k,4.)))-.5)*h*.004;
           pos=(modelMatrix*vec4(xyz,1.)).xyz;
           norm=normal;
@@ -83,7 +84,7 @@ export function buildWater(base: T.WebGLRenderTarget, impact: T.Vector3) {
         varying float t;
         varying vec3 pos,norm;
         void main(){
-          if(flowing(t)<.06)discard;
+          if(divider>.5 && pos.y<.019)discard;
           float k=(seconds-t)*32.;
           vec3 V=normalize(cameraPosition-pos);
           float u=dot(norm,normalize(vec3(V.z,0.,-V.x)));
@@ -122,9 +123,8 @@ export function buildWater(base: T.WebGLRenderTarget, impact: T.Vector3) {
       varying vec2 local; varying vec3 world;
       void main(){
         float r=length(local);
-        if(r>1.94 || abs(world.z)>1.84 || ${impact.x < 0 ? 'abs(world.x+2.30)>2.09' : 'abs(world.x)>2.8'})discard;
-        float w=flowing(flight+r*.32);
-        if(w<.005)discard;
+        if(r>1.94 || abs(world.z)>1.84 || ${duo ? '(divider>.5?abs(world.x)>.16:abs(world.x-sign(world.x-local.x)*2.3)>2.135)' : 'abs(world.x)>2.8'})discard;
+        float w=1.;
         vec2 radial=local/max(.001,r);
         float drift=noise(local*6.+radial*3.-seconds*1.5);
         float jitter=noise(local*22.-radial*seconds*5.);
@@ -175,7 +175,7 @@ export function buildWater(base: T.WebGLRenderTarget, impact: T.Vector3) {
         vec3 p=vec3(cos(angle)*distance,.019+4.*h*t*(1.-t),sin(angle)*distance);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
         gl_PointSize=clamp(resolution.y*(.00155+.003*position.y)*(1.-.36*t),1.,5.);
-        brightness=(.65+.35*sin(40.*t+angle))*flowing(flight+t*life);
+        brightness=.65+.35*sin(40.*t+angle);
       }`,
       fragmentShader: `varying float brightness;
       void main(){float radius=length(gl_PointCoord-.5);
@@ -186,5 +186,50 @@ export function buildWater(base: T.WebGLRenderTarget, impact: T.Vector3) {
   spray.frustumCulled = false
   spray.renderOrder = 2
   scene.add(spray)
-  return { scene, uniforms }
+  // Trace the parcels released during the last fall time. Their horizontal
+  // momentum follows the spout while gravity accelerates them downwards.
+  const history = [{ time: -1, x: impact.x, z: impact.z, vx: 0, vz: 0 }]
+  const ages = Array.from(
+    { length: segments + 1 },
+    (_, i) => (Math.sqrt(speed * speed + (2 * gravity * height * i) / segments) - speed) / gravity,
+  )
+  let movingUntil = 0
+  function advance(time: number) {
+    uniforms.seconds.value = time
+    if (!duo) return
+    const last = history[history.length - 1]
+    const dt = Math.max(0.001, time - last.time)
+    const vx = (impact.x - last.x) / dt,
+      vz = (impact.z - last.z) / dt
+    if (vx || vz) movingUntil = time + flight + 0.04
+    history.push({ time, x: impact.x, z: impact.z, vx, vz })
+    while (history.length > 2 && history[1].time < time - flight) history.shift()
+    if (movingUntil < 0) return
+    if (time > movingUntil) movingUntil = -1
+    stream.position.x = impact.x
+    stream.position.z = impact.z
+    let cursor = history.length - 1,
+      divider = false
+    const step = height / segments
+    for (let i = 0; i <= segments; i++) {
+      const age = ages[i],
+        emitted = time - age
+      while (cursor > 0 && history[cursor - 1].time > emitted) cursor--
+      const a = history[Math.max(0, cursor - 1)],
+        b = history[cursor]
+      const lerp = (emitted - a.time) / Math.max(0.00001, b.time - a.time)
+      const momentum = age * 0.54
+      const x = T.MathUtils.lerp(a.x + a.vx * momentum, b.x + b.vx * momentum, lerp)
+      const z = T.MathUtils.lerp(a.z + a.vz * momentum, b.z + b.vz * momentum, lerp)
+      for (let j = 0; j <= 32; j++) offset.setXY(i * 33 + j, x - impact.x, z - impact.z)
+      if (i === Math.round((outlet - 0.021) / step) && Math.abs(x) < 0.165) divider = true
+      if ((divider && i === Math.round((outlet - 0.021) / step)) || (!divider && i === segments)) {
+        film.position.set(x, (divider ? 0.021 : floorLevel) + 0.008, z)
+        spray.position.copy(film.position)
+      }
+    }
+    uniforms.divider.value = Number(divider)
+    offset.needsUpdate = true
+  }
+  return { scene, uniforms, advance }
 }

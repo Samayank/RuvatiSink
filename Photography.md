@@ -60,3 +60,7 @@ Equirectangular 360 degree 2:1 panoramic interior environment map photograph for
 ### mirror.webp
 
 Retouch the finish of this sink to true mirror-polished stainless steel throughout. Keep the same luxury warm beige seamless studio backdrop, soft shadows, angle, square drain, clean rectangular single-bowl cuboid shape. Straight PARALLEL walls with 90 degree corner seams. The outside sides go straight down, never narrow at the bottom. The basin walls and floor must be very obviously high-gloss mirror stainless steel with clear legible reflected highlights from large black-framed window panes, gentle touches of reflected green olive branches, ceiling and warm oak beyond the shot. Chrome like a photographic mirror with real reflected scenery and strong contrast in reflections, no food or extra objects inside the sink. Not satin or matte. No text. Square composition, centered product with same margins as source.
+
+## Interactive preview images
+
+The flow-black, flow-left, flow-right, cabinet-open and cabinet-closed WebP files are direct renders of the local Three.js scenes. These provide the loading and fallback views.

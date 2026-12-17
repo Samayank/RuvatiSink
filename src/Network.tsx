@@ -9,7 +9,6 @@ const Relief = lazy(() => import('./Relief'))
 const sorted = [...cities].sort((a, b) => a.name.localeCompare(b.name))
 const figures = [
   { value: 20, label: 'States covered', unit: '' },
-  { value: 5000, label: 'Service points', unit: '' },
   { value: 10, label: 'Homes served', unit: ' lakh' },
 ]
 function Figure({ value, label, unit }: (typeof figures)[number]) {
@@ -51,15 +50,15 @@ export function Network({ support }: { support: (name: string) => void }) {
   return (
     <section ref={section} id="network" className="network" aria-labelledby="network-title">
       <div className="network-copy">
-        <span className="overline">Our service network</span>
+        <span className="overline">Our delivery network</span>
         <h2 id="network-title">
-          Care beyond
+          Delivery
           <br />
-          <em>installation.</em>
+          <em>across India.</em>
         </h2>
         <p>
-          From a question about your sink to a replacement request, our service team can put you in touch
-          with support in your area.
+          Explore the cities we deliver to. Share your town or PIN code with our team to confirm delivery
+          to your address.
         </p>
         <dl className="figures">
           {figures.map((f) => (
@@ -67,20 +66,20 @@ export function Network({ support }: { support: (name: string) => void }) {
           ))}
         </dl>
         <button className="light cta" onClick={() => support(selected)}>
-          Find support near you <ArrowUpRight />
+          Check delivery <ArrowUpRight />
         </button>
       </div>
       <div className="map-wrap">
         <div className="map-area">
           {near && (
-            <Suspense fallback={<div className="map-loading">Loading service map…</div>}>
+            <Suspense fallback={<div className="map-loading">Loading delivery map…</div>}>
               <Relief selected={selected} select={select} />
             </Suspense>
           )}
         </div>
         <div className="key">
-          <span>Serviced</span>
-          <span>Coming soon</span>
+          <span>Delivery area</span>
+          <span>Enquire</span>
           <span>Key city</span>
         </div>
         <label className="city-picker">
@@ -89,7 +88,7 @@ export function Network({ support }: { support: (name: string) => void }) {
             <option value="">Select a city</option>
             {sorted.map((c) => (
               <option key={c.name} value={c.name}>
-                {c.name} · {c.points} service points
+                {c.name}
               </option>
             ))}
           </select>
@@ -100,12 +99,10 @@ export function Network({ support }: { support: (name: string) => void }) {
 }
 export function Support({ city }: { city: string }) {
   const [place, setPlace] = useState(city)
-  const [request, setRequest] = useState('Product support')
   const [pin, setPin] = useState('')
   const entry = sorted.find((c) => c.name.toLowerCase() === place.trim().toLowerCase())
   const message = [
-    'Hello Ruvati, please help me find my nearest service point.',
-    request,
+    'Hello Ruvati, please confirm delivery availability and estimated delivery time for this address.',
     place.trim(),
     pin.trim(),
   ]
@@ -113,11 +110,8 @@ export function Support({ city }: { city: string }) {
     .join('\n')
   return (
     <>
-      <h2>Local support</h2>
-      <p>
-        Choose a listed city or enter your town. Our team can confirm local availability and direct you
-        to the nearest service point.
-      </p>
+      <h2>Check delivery</h2>
+      <p>Enter your city or town and add a PIN code for a more precise delivery estimate.</p>
       <div className="service-form">
         <label>
           City or town
@@ -138,8 +132,8 @@ export function Support({ city }: { city: string }) {
         </label>
         <small aria-live="polite">
           {entry
-            ? entry.points + ' service points in ' + entry.name
-            : 'Contact the team to check service in your area.'}
+            ? 'We deliver to ' + entry.name + '. Confirm your address with our team.'
+            : 'Ask our team about delivery to your area.'}
         </small>
         <label>
           PIN code (optional)
@@ -150,14 +144,6 @@ export function Support({ city }: { city: string }) {
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
             placeholder="6-digit PIN code"
           />
-        </label>
-        <label>
-          How can we help?
-          <select value={request} onChange={(e) => setRequest(e.target.value)}>
-            {['Product support', 'Replacement request', 'Refund enquiry'].map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
         </label>
       </div>
       <a href={whatsapp(message)} target="_blank" rel="noreferrer" className="cta dark">

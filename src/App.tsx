@@ -9,7 +9,6 @@ import {
   ArrowUp,
   ArrowUpRight,
   Box,
-  Droplets,
   PanelsTopLeft,
   MoveHorizontal,
   ChevronDown,
@@ -23,6 +22,7 @@ import {
   X,
 } from 'lucide-react'
 import {
+  bowls,
   describe,
   finishNames,
   phone,
@@ -87,18 +87,49 @@ function restore(): Selection[] {
     return []
   }
 }
+function CabinetControl({ opened, change }: { opened: boolean; change: (v: boolean) => void }) {
+  return (
+    <button className="cabinet-control" aria-expanded={opened} onClick={() => change(!opened)}>
+      <PanelsTopLeft size={18} />
+      {opened ? 'Close cabinet' : 'Open cabinet'}
+    </button>
+  )
+}
+function VanityDetail() {
+  const [opened, setOpened] = useState(false)
+  const [live, setLive] = useState(false)
+  return (
+    <>
+      <div className={live ? 'cabinet-detail interactive' : 'cabinet-detail'}>
+        <img
+          src={photo(opened ? 'cabinet-open' : 'cabinet-closed')}
+          alt={
+            opened
+              ? 'Golden Vanity with two drawers and cabinet open'
+              : 'Golden Vanity with a green marble pattern and gold trim'
+          }
+        />
+        <Suspense fallback={null}>
+          <LiveSink inset kind="bath" ready={setLive} active={opened} change={setOpened} />
+        </Suspense>
+      </div>
+      <div className="cabinet-actions">
+        <CabinetControl opened={opened} change={setOpened} />
+        {live && <span>Drag to rotate</span>}
+      </div>
+    </>
+  )
+}
 function Hero({ browse, open }: { browse: () => void; open: Open }) {
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(() =>
+    location.hash === '#double-bowl' ? 1 : location.hash === '#golden-vanity' ? 2 : 0,
+  )
   const slide = slides[index]
   const reduce = useReducedMotion()
   const [live, setLive] = useState(false)
-  const [flow, setFlow] = useState(!reduce)
-  useEffect(() => {
-    if (reduce) setFlow(false)
-  }, [reduce])
   const bath = index === 2
+  const [right, setRight] = useState(false)
   const [opened, setOpened] = useState(false)
-  const toggle = () => (bath ? setOpened((v) => !v) : setFlow((v) => !v))
   const root = useRef<HTMLElement>(null)
   const touch = useRef<[number, number] | null>(null)
   useEffect(() => {
@@ -139,6 +170,19 @@ function Hero({ browse, open }: { browse: () => void; open: Open }) {
       setIndex(next)
     }
   }
+  useEffect(() => {
+    function jump() {
+      if (!['#double-bowl', '#golden-vanity'].includes(location.hash)) return
+      const next = location.hash === '#double-bowl' ? 1 : 2
+      if (index !== next) {
+        setLive(false)
+        setIndex(next)
+      }
+      root.current?.scrollIntoView()
+    }
+    window.addEventListener('hashchange', jump)
+    return () => window.removeEventListener('hashchange', jump)
+  }, [index])
   const move = (n: number) => showSlide((index + n + slides.length) % slides.length)
   return (
     <section
@@ -169,7 +213,17 @@ function Hero({ browse, open }: { browse: () => void; open: Open }) {
           <img
             key={s.image}
             className={i === index ? 'active-photo' : ''}
-            src={photo(s.image)}
+            src={photo(
+              i === 2
+                ? opened
+                  ? 'cabinet-open'
+                  : 'cabinet-closed'
+                : i === 1
+                  ? right
+                    ? 'flow-right'
+                    : 'flow-left'
+                  : 'flow-black',
+            )}
             alt=""
             loading={i ? 'lazy' : 'eager'}
           />
@@ -179,8 +233,8 @@ function Hero({ browse, open }: { browse: () => void; open: Open }) {
             key={slide.image}
             kind={slide.image}
             ready={setLive}
-            flow={bath ? opened : flow}
-            toggle={toggle}
+            active={bath ? opened : index === 1 && right}
+            change={bath ? setOpened : setRight}
           />
         </Suspense>
       </div>
@@ -196,28 +250,16 @@ function Hero({ browse, open }: { browse: () => void; open: Open }) {
             {slide.cta}
             <ArrowRight />
           </button>
-          {live &&
-            (bath ? (
-              <button
-                className="water-control"
-                aria-label="Vanity storage"
-                aria-expanded={opened}
-                onClick={toggle}
-              >
-                <PanelsTopLeft size={19} />
-                {opened ? 'Close vanity' : 'Open vanity'}
-              </button>
-            ) : (
-              <button
-                className="water-control"
-                aria-label="Running water"
-                aria-pressed={flow}
-                onClick={toggle}
-              >
-                <Droplets size={19} /> Water {flow ? 'on' : 'off'}
-                <i aria-hidden="true" />
-              </button>
-            ))}
+          {bath && <CabinetControl opened={opened} change={setOpened} />}
+          {index === 1 && (
+            <div className="bowl-switch" role="group" aria-label="Direct water to a bowl">
+              {[false, true].map((side) => (
+                <button key={String(side)} aria-pressed={side === right} onClick={() => setRight(side)}>
+                  {side ? 'Right bowl' : 'Left bowl'}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       <div className="hero-nav">
@@ -238,7 +280,7 @@ function Hero({ browse, open }: { browse: () => void; open: Open }) {
         {live ? (
           <span className="scroll-hint drag-hint">
             <MoveHorizontal size={18} />
-            Drag to rotate
+            {index === 1 ? 'Drag the tap' : 'Drag to rotate'}
           </span>
         ) : (
           <button className="scroll-hint" onClick={browse}>
@@ -367,6 +409,7 @@ function Finder({ open }: { open: Open }) {
         p.type,
         p.material,
         p.form,
+        p === twin ? 'Handmade 304 double bowl single bowl' : '',
         p.description,
         ...p.finishes.map((f) => finishNames[f]),
         ...p.sizes,
@@ -395,7 +438,9 @@ function Finder({ open }: { open: Open }) {
         const item = selection(
           p,
           f,
-          sizesFor(p, f).find((s) => q && (s.includes(q) || (q === 'double' && s === '37×18'))),
+          sizesFor(p, f).find(
+            (s) => q && (s.includes(q) || (q.includes('double') && s === bowls[1].sizes[0])),
+          ),
         )
         return (
           <button className="row" key={p.id} onClick={() => open(item)}>
@@ -426,15 +471,35 @@ function Details({
   const { product: p, finish, size } = item
   return (
     <>
-      <div className="detail-img" style={{ backgroundImage: 'url(' + photo(item.image) + ')' }}>
-        <motion.img
-          key={item.image}
-          initial={{ opacity: 0.6 }}
-          animate={{ opacity: 1 }}
-          src={photo(item.image)}
-          alt={p.name + ' ' + describe(item)}
-        />
-      </div>
+      {p === vanity ? (
+        <VanityDetail />
+      ) : (
+        <div className="detail-img" style={{ backgroundImage: 'url(' + photo(item.image) + ')' }}>
+          <motion.img
+            key={item.image}
+            initial={{ opacity: 0.6 }}
+            animate={{ opacity: 1 }}
+            src={photo(item.image)}
+            alt={p.name + ' ' + describe(item)}
+          />
+        </div>
+      )}
+      {p === twin && (
+        <div className="bowl-choice" role="group" aria-label="Bowl configuration">
+          {bowls.map((option) => (
+            <button
+              key={option.image}
+              aria-pressed={item.image === option.image}
+              onClick={() => {
+                if (item.image !== option.image) set(selection(p, finish, option.sizes[0]))
+              }}
+            >
+              <img src={photo(option.image)} alt="" />
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
       <h2>{p.name}</h2>
       <small>
         {p.material} · {item.form}
@@ -452,11 +517,13 @@ function Details({
         <>
           <strong>Size in inches</strong>
           <div className="sizes">
-            {sizesFor(p, finish).map((s) => (
-              <button key={s} aria-pressed={s === size} onClick={() => set(selection(p, finish, s))}>
-                {s}
-              </button>
-            ))}
+            {(p === twin ? bowls.find((b) => b.image === item.image)!.sizes : sizesFor(p, finish)).map(
+              (s) => (
+                <button key={s} aria-pressed={s === size} onClick={() => set(selection(p, finish, s))}>
+                  {s}
+                </button>
+              ),
+            )}
           </div>
         </>
       ) : (
@@ -542,7 +609,7 @@ function App() {
       <button onClick={() => go('finishes')}>Finishes</button>
       <button onClick={() => go('story')}>Our Story</button>
       <button onClick={() => go('voices')}>Customer Stories</button>
-      <button onClick={() => go('network')}>Service Network</button>
+      <button onClick={() => go('network')}>Delivery Network</button>
     </>
   )
   const titles = {
@@ -550,7 +617,7 @@ function App() {
     search: 'Search',
     detail: chosen.product.type,
     enquiry: 'Enquiries',
-    support: 'Service network',
+    support: 'Delivery coverage',
   }
   return (
     <MotionConfig reducedMotion="user">
@@ -568,7 +635,7 @@ function App() {
           <button onClick={() => browse('Vanities')}>Vanities</button>
           <button onClick={() => go('finishes')}>Finishes</button>
           <button onClick={() => go('story')}>Our Story</button>
-          <button onClick={() => go('network')}>Support</button>
+          <button onClick={() => go('network')}>Delivery</button>
         </nav>
         <div className="actions">
           <button className="icon" aria-label="Search" onClick={() => show('search')}>
@@ -632,10 +699,16 @@ function App() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.55 }}
                   className="card"
-                  onClick={() => open(selection(p))}
+                  onClick={() =>
+                    open(p === twin ? selection(twin, 'brushed', bowls[1].sizes[0]) : selection(p))
+                  }
                 >
                   <div>
-                    <img loading="lazy" src={photo(p.finishes[0])} alt="" />
+                    <img
+                      loading="lazy"
+                      src={photo(p === twin ? 'double' : p.finishes[0])}
+                      alt={p === twin ? 'Handmade 304 double bowl sink' : ''}
+                    />
                     <span className="circle">
                       <Plus size={18} />
                     </span>
@@ -658,8 +731,8 @@ function App() {
               <em>daily rituals.</em>
             </h2>
             <p>
-              At Ruvati, we start with the parts of a room you touch every day. The edge of a sink as you
-              rinse the morning fruit. The drawer you reach for before bed.
+              Ruvati is a brand of Goyal Ispaat Udyog Pvt. Ltd. We design for the moments you repeat
+              every day, from rinsing fruit at the kitchen sink to reaching for a fresh towel before bed.
             </p>
             <p>
               Made in India, our collection pairs stainless steel kitchen sinks with a vanity in deep
